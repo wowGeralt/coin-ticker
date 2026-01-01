@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin Ticker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="now">
+    <div class="now-main">
+      <span id="nowSymbol" class="now-sym">BTC</span>
+      <span id="nowPrice" class="now-price">…</span>
+      <span id="nowChange" class="now-chg"></span>
+    </div>
+    <div class="now-meta">
+      <span id="nowMeta">Loading…</span>
+      <button id="refreshNow" class="link" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <section>
+    <label class="switch-row">
+      <span>Show on web pages</span>
+      <input id="enabled" type="checkbox" class="switch">
+    </label>
+    <label class="switch-row" id="badgeRow">
+      <span>Show price on toolbar icon</span>
+      <input id="badge" type="checkbox" class="switch">
+    </label>
+  </section>
+
+  <section class="grid">
+    <label>Coin
+      <select id="coin"></select>
+    </label>
+    <label>Currency
+      <select id="currency"></select>
+    </label>
+    <label>Price source
+      <select id="source"></select>
+    </label>
+    <label>Update every
+      <select id="interval"></select>
+    </label>
+    <p id="sourceNote" class="full note"></p>
+  </section>
+
+  <section>
+    <div class="section-title">Price alerts</div>
+    <form id="alertForm" class="alert-row" autocomplete="off">
+      <label for="alertPrice" id="alertPrefix">Tell me when BTC reaches</label>
+      <input id="alertPrice" class="alert-input" type="text" inputmode="decimal" spellcheck="false" placeholder="60,000">
+      <button id="addAlert" type="submit">Add</button>
+    </form>
+    <p id="alertNote" class="note"></p>
+    <ul id="alertList" class="hidden-list alert-list"></ul>
+  </section>
+
+  <section class="grid">
+    <div class="full style-scope">
+      <label class="inline-select">Style changes apply to
+        <select id="styleScope">
+          <option value="all">All sites</option>
+          <option value="site">Only this site</option>
+        </select>
+      </label>
+      <label class="check"><input id="styleByCoin" type="checkbox"> Separate style for each coin</label>
+      <p class="note"><span id="styleNote"></span> <button id="resetSiteStyle" class="link" type="button">Use the shared style here</button></p>
+    </div>
+    <label class="full">Size <output id="fontSizeOut"></output>
+      <input id="fontSize" type="range" min="10" max="48" step="1">
+    </label>
+    <label>Font
+      <select id="fontFamily"></select>
+    </label>
+    <label>Weight
+      <select id="fontWeight">
+        <option value="400">Regular</option>
+        <option value="600">Semibold</option>
+        <option value="800">Bold</option>
+      </select>
+    </label>
+    <!-- Swatches and the code box don't depend on the system colour window, which doesn't work in Firefox popups. -->
+    <div class="color-field">
+      <span>Text colour</span>
+      <div class="color-row">
+        <input id="textColor" type="color" aria-label="Pick text colour">
+        <input id="textColorHex" class="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Text colour code, like #F7931A">
+      </div>
+      <div class="swatches" data-for="textColor"></div>
+    </div>
+    <div class="color-field">
+      <span>Background</span>
+      <div class="color-row">
+        <input id="bgColor" type="color" aria-label="Pick background colour">
+        <input id="bgColorHex" class="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background colour code, like #16181D">
+      </div>
+      <div class="swatches" data-for="bgColor"></div>
+    </div>
+    <label class="full">Background opacity <output id="opacityOut"></output>
+      <input id="opacity" type="range" min="0" max="1" step="0.05">
+    </label>
+  </section>
+
+  <section>
+    <label class="check"><input id="showBoth" type="checkbox"> Show Bitcoin and Monero together</label>
+    <label class="check"><input id="showSymbol" type="checkbox"> Show coin label (BTC / XMR)</label>
+    <label class="check"><input id="showChange" type="checkbox"> Show 24-hour change</label>
+    <label class="check"><input id="compact" type="checkbox"> Short format ($59.6K)</label>
+    <label class="check"><input id="scrollWithPage" type="checkbox"> Scroll with the page (instead of staying on screen)</label>
+  </section>
+
+  <section>
+    <div class="site-row">
+      <span id="siteName" class="site-name">This site</span>
+      <button id="toggleSite" type="button">Hide here</button>
+    </div>
+    <p id="siteBlocked" class="note blocked" hidden></p>
+    <label class="check" id="ownPosRow"><input id="ownPos" type="checkbox"> Remember a separate position on this site</label>
+    <label class="inline-select" id="siteScrollRow">When scrolling on this site
+      <select id="siteScroll">
+        <option value="default">Use default</option>
+        <option value="screen">Stay on screen</option>
+        <option value="page">Scroll with the page</option>
+      </select>
+    </label>
+    <ul id="hiddenList" class="hidden-list"></ul>
+    <button id="moreSites" class="link more-sites" type="button" hidden>Show more</button>
+  </section>
+
+  <section>
+    <div class="site-row" id="shortcutRow">
+      <span id="shortcutText" class="shortcut-text">Keyboard shortcut</span>
+      <button id="changeShortcut" class="link" type="button">Change</button>
+    </div>
+    <p id="shortcutHelp" class="note"></p>
+    <div class="site-row backup-row">
+      <span>Copy your setup to another browser or a friend</span>
+      <button id="openBackup" type="button">Back up / share</button>
+    </div>
+  </section>
+
+  <footer>
+    <button id="resetPos" type="button">Reset position</button>
+    <button id="resetAll" type="button" class="quiet">Reset all settings</button>
+  </footer>
+  <p class="fine">If the chosen source fails, the other sources are used as backups. Drag the box on any page to move it.</p>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

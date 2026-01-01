@@ -1,0 +1,56 @@
+:root {
+  --bg: #ffffff;
+  --fg: #16181d;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --field: #f3f4f6;
+  --accent: #f7931a;
+  --good: #16a34a;
+  --bad: #dc2626;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --line: #2a2e36;
+    --field: #22262e;
+    --good: #22c55e;
+    --bad: #ef4444;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 620px; margin: 0 auto; padding: 28px 16px 40px; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+.muted { color: var(--muted); font-size: 13px; }
+.check { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 4px 0; cursor: pointer; }
+.check input { accent-color: var(--accent); margin: 0; transform: translateY(1px); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+button, .file-button {
+  font: inherit; font-size: 14px; color: var(--fg); background: var(--field);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; cursor: pointer;
+}
+button:hover, .file-button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #16181d; font-weight: 600; }
+.file-button { position: relative; overflow: hidden; display: inline-block; }
+.file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+textarea {
+  width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--fg);
+  background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical;
+}
+.note { min-height: 1.5em; margin: 6px 0 0; font-size: 14px; }
+.note.good { color: var(--good); }
+.note.bad { color: var(--bad); }
+.fine { color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; }

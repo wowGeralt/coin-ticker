@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin Ticker — back up and share settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Back up and share settings</h1>
+    <p class="lead">Save your Coin Ticker setup to a file, or send it to a friend so their box looks exactly like yours.
+      Settings files only hold your choices (coin, colours, positions…). No prices, history or personal data.</p>
+
+    <section>
+      <h2>Export</h2>
+      <label class="check"><input id="incSites" type="checkbox" checked> Include site settings
+        <span class="muted">(hidden sites, positions and styles for particular sites)</span></label>
+      <label class="check"><input id="incAlerts" type="checkbox" checked> Include price alerts</label>
+      <div class="buttons">
+        <button id="download" type="button" class="primary">Download settings file</button>
+        <button id="copy" type="button">Copy as text</button>
+      </div>
+      <p id="exportNote" class="note" role="status"></p>
+      <textarea id="exportText" readonly rows="6" hidden aria-label="Exported settings"></textarea>
+    </section>
+
+    <section>
+      <h2>Import</h2>
+      <p class="muted">Choose a settings file, or paste settings text a friend sent you.</p>
+      <div class="buttons">
+        <label class="file-button">Choose file…<input id="file" type="file" accept=".json,application/json,text/plain"></label>
+      </div>
+      <textarea id="importText" rows="6" spellcheck="false" placeholder='Paste settings here. They start with {"app":"coin-ticker"'></textarea>
+      <label class="check"><input id="keepPosition" type="checkbox" checked> Keep my own box position
+        <span class="muted">(screens differ in size)</span></label>
+      <div class="buttons">
+        <button id="import" type="button" class="primary">Import settings</button>
+      </div>
+      <p id="importNote" class="note" role="status"></p>
+    </section>
+
+    <p class="fine">Coin Ticker is open source. This page runs only inside your browser and sends nothing anywhere.</p>
+  </main>
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+:root {
+  --bg: #ffffff;
+  --fg: #16181d;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --field: #f3f4f6;
+  --accent: #f7931a;
+  --up: #16a34a;
+  --down: #dc2626;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181d;
+    --fg: #f3f4f6;
+    --muted: #9ca3af;
+    --line: #2a2e36;
+    --field: #22262e;
+    --up: #22c55e;
+    --down: #ef4444;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/*
+ * Browsers size a toolbar popup to fit its content, so the content must have a fixed width.
+ * Don't use width-based @media rules or width:auto/100% here: the popup and its content then
+ * keep resizing each other, and Firefox shows it as flickering (seen in 1.4.0).
+ * Always reserving room for the scrollbar stops a second loop where the scrollbar appearing
+ * narrows the content, which changes its height, which removes the scrollbar again.
+ */
+html { scrollbar-gutter: stable; }
+body {
+  width: 320px;
+  padding: 14px 16px 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+/* Firefox for Android opens the popup as a full page; popup.js adds this class there. */
+body.fullpage { width: auto; max-width: 560px; margin: 0 auto; }
+html:has(body.fullpage) { scrollbar-gutter: auto; }
+
+.now { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.now-main { display: flex; align-items: baseline; gap: 8px; }
+.now-sym { font-size: 11px; color: var(--muted); letter-spacing: .05em; font-weight: 600; }
+.now-price { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.now-chg { font-size: 13px; font-weight: 600; }
+.now-chg.up { color: var(--up); }
+.now-chg.down { color: var(--down); }
+.now-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+section { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.grid label { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; }
+.grid .full { grid-column: 1 / -1; }
+.grid output { color: var(--fg); }
+.note { margin: 0; color: var(--muted); font-size: 11px; }
+
+select, button, input[type="color"] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+select { padding: 5px 6px; }
+input[type="color"] { width: 36px; flex: none; height: 28px; padding: 2px; cursor: pointer; }
+
+.color-field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; min-width: 0; }
+.color-row { display: flex; gap: 6px; }
+.hex {
+  flex: 1; min-width: 0; height: 28px; padding: 0 6px;
+  font: 12px ui-monospace, Consolas, monospace; text-transform: uppercase;
+  color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+}
+.hex.bad { border-color: var(--down); }
+.note.blocked { margin: 6px 0 2px; color: var(--fg); background: var(--field); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+.swatch {
+  width: 13px; height: 13px; padding: 0; border-radius: 50%; /* 8 fit on one line in a 139px column */
+  border: 1px solid rgba(128, 128, 128, .6); cursor: pointer;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+button { padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.link { background: none; border: 0; padding: 0; color: var(--accent); }
+button.quiet { background: none; color: var(--muted); }
+
+.switch-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; cursor: pointer; }
+.switch { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { left: 16px; }
+
+.check { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.check input { accent-color: var(--accent); margin: 0; }
+
+.style-scope { display: flex; flex-direction: column; gap: 2px; color: var(--fg); font-size: 13px; padding-bottom: 4px; }
+.style-scope .note button.link { font-size: 11px; }
+.grid .style-scope label.inline-select, .grid .style-scope label.check { flex-direction: row; color: var(--fg); font-size: 13px; }
+.grid .style-scope label.inline-select { justify-content: space-between; }
+.inline-select { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; }
+.site-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.site-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.hidden-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.hidden-list li { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; font-size: 12px; }
+.hidden-list:empty { display: none; }
+.hidden-list li[hidden] { display: none; }
+.more-sites { display: block; margin: 6px 0 2px; font-size: 12px; }
+.more-sites[hidden] { display: none; }
+
+.section-title { font-weight: 600; margin-bottom: 6px; }
+.alert-row { display: flex; align-items: center; gap: 6px; margin: 0; }
+.alert-row label { color: var(--muted); font-size: 12px; flex: none; }
+.alert-input {
+  flex: 1; min-width: 0; height: 28px; padding: 0 6px; font: inherit;
+  color: var(--fg); background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+}
+.alert-input.bad { border-color: var(--down); }
+#alertNote { margin-top: 4px; }
+#alertNote:empty { display: none; }
+.alert-list li span { overflow: hidden; text-overflow: ellipsis; }
+.alert-list li.fired span { color: var(--fg); font-weight: 600; }
+.alert-list li.done span { color: var(--muted); }
+.alert-list .btns { display: flex; gap: 10px; flex: none; }
+.shortcut-text kbd {
+  font: 11px ui-monospace, Consolas, monospace; padding: 1px 5px;
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--field);
+}
+#shortcutHelp:empty { display: none; }
+.backup-row { margin-top: 8px; }
+.backup-row span { color: var(--muted); font-size: 12px; }
+.backup-row button { flex: none; }
+
+footer { display: flex; justify-content: space-between; padding-top: 10px; }
+.fine { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
