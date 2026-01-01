@@ -8,8 +8,8 @@ Open source (MIT licence). No tracking, no accounts, no ads, no third-party libr
 
 | Where | What to use |
 |---|---|
-| Chrome, Edge, Brave (computer) | Browser extension |
-| Firefox (computer and Android) | Browser add-on (Android needs one extra step, see below) |
+| Chrome, Edge, Brave (Windows, macOS, Linux) | Browser extension |
+| Firefox (Windows, macOS, Linux and Android) | Browser add-on (Android needs one extra step, see below) |
 | Any Android phone, over every app | Android app |
 | Chrome on Android, iPhone, Safari | Bookmarklet (no install) |
 
@@ -102,7 +102,7 @@ Click the Coin Ticker icon in the toolbar to open the settings. Every change app
 - **Both coins:** tick **Show Bitcoin and Monero together**.
 - **When you scroll:** by default the box stays on screen. Tick **Scroll with the page** to leave it at its spot on the page instead, or choose per site under **When scrolling on this site**.
 - **Price alerts:** type a price under **Price alerts** and click **Add**. It's for the coin and currency selected above. If the price is above the current one, you're told when the coin rises to it; if below, when it falls to it. Each alert goes off once; a 🔔 then shows on the box until you open the settings. **Re-arm** sets it again. Alerts keep working while the box is hidden.
-- **Keyboard shortcut:** `Alt+Shift+K` shows or hides the box. To change it, click **Change** in the panel (Chrome), or open `about:addons` → ⚙ → **Manage Extension Shortcuts** (Firefox).
+- **Keyboard shortcut:** `Alt+Shift+K` (on a Mac: `Option+Shift+K`) shows or hides the box. To change it, click **Change** in the panel (Chrome), or open `about:addons` → ⚙ → **Manage Extension Shortcuts** (Firefox).
 - **Back up / share:** opens a page where you can download your settings as a file or copy them as text, and import someone else's. Untick **Include site settings** before sharing if you don't want others to see which sites you hid the box on.
 
 **The box doesn't appear on a page?** Reload the page. Browsers never let extensions run on some pages: their own settings pages, add-on stores, and (in Firefox) Mozilla's websites. The settings panel tells you when you're on one of these.
@@ -158,10 +158,10 @@ If the chosen source fails, the others are used as backups.
 
 ## Building from source
 
-Everything here is plain source code. The release files are built from it with the scripts in `execution/`, using only Python 3 (standard library).
+Everything here is plain source code. The release files are built from it with the scripts in `execution/`, using only Python 3 (standard library). The builds work on Windows, macOS and Linux (use `python3` instead of `python` on macOS and Linux).
 
 - **Extension and bookmarklet:** `python execution/build_extension.py` writes the Chrome and Firefox zips and the bookmarklet page to `dist/`. You can also load the `extension/` folder directly in Chrome or Firefox for testing.
-- **Android app:** `python execution/build_android.py` needs the Android SDK tools listed in `INSTALLED_TOOLS.md` (no Android Studio or Gradle). On the first build it creates your own signing key in `android/signing/` and saves its password in `.env`. Keep both: updates must be signed with the same key.
+- **Android app:** `python execution/build_android.py` needs a JDK and the Android SDK tools; [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md) shows how to install them on each system (no Android Studio or Gradle; an existing Android Studio SDK works too). On the first build it creates your own signing key in `android/signing/` and saves its password in `.env`. Keep both: updates must be signed with the same key.
 
 ```
 extension/     browser extension (Chrome and Firefox)

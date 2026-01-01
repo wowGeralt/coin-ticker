@@ -3,8 +3,10 @@ build_android.py — builds the Coin Ticker Android app (android/) into a signed
 
 No Gradle and no libraries: it calls the Android SDK tools directly (aapt2, javac, d8,
 zipalign, apksigner). That keeps the app tiny and the build fast and repeatable.
-The tools live in an "AndroidBuildTools" folder in your home folder (see INSTALLED_TOOLS.md);
-set ANDROID_TOOLS_DIR in .env to use another folder.
+Works on Windows, macOS and Linux. The tools live in an "AndroidBuildTools" folder in your
+home folder (see INSTALLED_TOOLS.md); set ANDROID_TOOLS_DIR in .env to use another folder.
+If they aren't there, an existing JDK (JAVA_HOME) and Android SDK (ANDROID_HOME or
+ANDROID_SDK_ROOT) are used instead.
 
 What it does:
   1. Makes launcher icons in 5 sizes from assets/bitcoin-logo.png (cached in .tmp/android/).
@@ -63,25 +65,52 @@ def read_env():
     return env
 
 
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""          # javac.exe on Windows, javac on macOS/Linux
+SCRIPT = ".bat" if WINDOWS else ""       # lint.bat on Windows, lint on macOS/Linux
+
+
+def find_jdk(base):
+    """The JDK folder: AndroidBuildTools/jdk (on macOS its Contents/Home), else JAVA_HOME."""
+    candidates = [base / "jdk", base / "jdk" / "Contents" / "Home"]
+    if os.environ.get("JAVA_HOME"):
+        candidates.append(Path(os.environ["JAVA_HOME"]))
+    for c in candidates:
+        if (c / "bin" / f"javac{EXE}").exists():
+            return c
+    return candidates[0]
+
+
+def find_sdk(base):
+    """The Android SDK folder: AndroidBuildTools/sdk, else ANDROID_HOME / ANDROID_SDK_ROOT."""
+    candidates = [base / "sdk"] + [Path(os.environ[v]) for v in ("ANDROID_HOME", "ANDROID_SDK_ROOT") if os.environ.get(v)]
+    for c in candidates:
+        if (c / "build-tools" / BUILD_TOOLS).exists():
+            return c
+    return candidates[0]
+
+
 def tools(env):
     base = Path(env.get("ANDROID_TOOLS_DIR", str(Path.home() / "AndroidBuildTools")))
+    jdk, sdk = find_jdk(base), find_sdk(base)
+    bt = sdk / "build-tools" / BUILD_TOOLS
     t = {
-        "jdk": base / "jdk",
-        "javac": base / "jdk" / "bin" / "javac.exe",
-        "java": base / "jdk" / "bin" / "java.exe",
-        "keytool": base / "jdk" / "bin" / "keytool.exe",
-        "aapt2": base / "sdk" / "build-tools" / BUILD_TOOLS / "aapt2.exe",
-        "zipalign": base / "sdk" / "build-tools" / BUILD_TOOLS / "zipalign.exe",
-        "d8": base / "sdk" / "build-tools" / BUILD_TOOLS / "lib" / "d8.jar",
-        "apksigner": base / "sdk" / "build-tools" / BUILD_TOOLS / "lib" / "apksigner.jar",
-        "android_jar": base / "sdk" / "platforms" / PLATFORM / "android.jar",
-        "sdk": base / "sdk",
-        "lint": base / "sdk" / "cmdline-tools" / "latest" / "bin" / "lint.bat",
+        "jdk": jdk,
+        "javac": jdk / "bin" / f"javac{EXE}",
+        "java": jdk / "bin" / f"java{EXE}",
+        "keytool": jdk / "bin" / f"keytool{EXE}",
+        "aapt2": bt / f"aapt2{EXE}",
+        "zipalign": bt / f"zipalign{EXE}",
+        "d8": bt / "lib" / "d8.jar",
+        "apksigner": bt / "lib" / "apksigner.jar",
+        "android_jar": sdk / "platforms" / PLATFORM / "android.jar",
+        "sdk": sdk,
     }
     missing = [str(p) for p in t.values() if not p.exists()]
     if missing:
         sys.exit("Android build tools not found:\n  " + "\n  ".join(missing) +
                  "\nInstall them as described in INSTALLED_TOOLS.md.")
+    t["lint"] = sdk / "cmdline-tools" / "latest" / "bin" / f"lint{SCRIPT}"   # only needed for --lint
     return t
 
 
@@ -200,7 +229,7 @@ def build():
 def lint(t):
     """
     Android lint in "directory mode". Its --project XML mode silently skipped the Java sources
-    (found 29 Nov 2026 with a probe file), so sources, resources and classes are passed as flags.
+    (found by testing with a probe file), so sources, resources and classes are passed as flags.
     The manifest copy gets a <uses-sdk> line, because aapt2 adds minSdk only at link time.
     """
     proj = WORK / "lintproj"
@@ -209,11 +238,15 @@ def lint(t):
         "<queries>", f'<uses-sdk android:minSdkVersion="{MIN_SDK}" android:targetSdkVersion="{TARGET_SDK}" />\n    <queries>', 1)
     (proj / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
     report = WORK / "lint.txt"
+    if not t["lint"].exists():
+        sys.exit(f"Android lint not found: {t['lint']}\nInstall cmdline-tools as described in INSTALLED_TOOLS.md.")
     env = dict(os.environ, JAVA_HOME=str(t["jdk"]))
+    # .bat files need cmd on Windows; on macOS/Linux lint is a shell script that runs directly.
+    launcher = ["cmd", "/c", str(t["lint"])] if WINDOWS else [str(t["lint"])]
     # Ignored: version is added by aapt2, OldTargetApi needs SDK updates, text is English only.
-    subprocess.run(["cmd", "/c", str(t["lint"]), "--sdk-home", str(t["sdk"]), "--jdk-home", str(t["jdk"]),
+    subprocess.run(launcher + ["--sdk-home", str(t["sdk"]), "--jdk-home", str(t["jdk"]),
                     "--compile-sdk-version", PLATFORM.split("-")[1],
-                    "--sources", f"{APP / 'src'};{WORK / 'gen'}", "--resources", str(APP / "res"),
+                    "--sources", f"{APP / 'src'}{os.pathsep}{WORK / 'gen'}", "--resources", str(APP / "res"),
                     "--classpath", str(WORK / "classes"),
                     "--disable", "MissingVersion,OldTargetApi,GradleDependency,SetTextI18n",
                     "--text", str(report), str(proj)], capture_output=True, text=True, env=env)
