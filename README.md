@@ -4,7 +4,7 @@ A small, movable box that shows the live **Bitcoin** and/or **Monero** price in 
 
 Open source (MIT licence). No tracking, no accounts, no ads, no third-party libraries. It only connects to public price services (see [Privacy](#privacy)).
 
-**[⬇ Download the latest version](../../releases/latest)**
+**[⬇ Download the latest version](../../releases/latest)** · [What's new in each version](CHANGELOG.md)
 
 | Where | What to use |
 |---|---|
