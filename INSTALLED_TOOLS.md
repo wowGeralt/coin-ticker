@@ -1,7 +1,7 @@
 # Tools needed to build the Android app
 
 The Android app (`android/`) is built with plain Android SDK tools, without Android Studio or Gradle.
-It builds on **Windows, macOS and Linux**.
+It builds on **Windows, macOS and Linux**. It is tested on Windows; macOS and Linux are supported but not yet tested there, so if the build fails, please open an issue.
 
 `execution/build_android.py` looks for the tools in an `AndroidBuildTools` folder in your home folder
 (`%USERPROFILE%\AndroidBuildTools` on Windows, `~/AndroidBuildTools` on macOS and Linux).

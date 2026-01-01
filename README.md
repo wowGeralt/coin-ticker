@@ -158,7 +158,7 @@ If the chosen source fails, the others are used as backups.
 
 ## Building from source
 
-Everything here is plain source code. The release files are built from it with the scripts in `execution/`, using only Python 3 (standard library). The builds work on Windows, macOS and Linux (use `python3` instead of `python` on macOS and Linux).
+Everything here is plain source code. The release files are built from it with the scripts in `execution/`, using only Python 3 (standard library). The builds are tested on Windows. macOS and Linux are supported but not yet tested there (use `python3` instead of `python`); if a build fails, please open an issue.
 
 - **Extension and bookmarklet:** `python execution/build_extension.py` writes the Chrome and Firefox zips and the bookmarklet page to `dist/`. You can also load the `extension/` folder directly in Chrome or Firefox for testing.
 - **Android app:** `python execution/build_android.py` needs a JDK and the Android SDK tools; [INSTALLED_TOOLS.md](INSTALLED_TOOLS.md) shows how to install them on each system (no Android Studio or Gradle; an existing Android Studio SDK works too). On the first build it creates your own signing key in `android/signing/` and saves its password in `.env`. Keep both: updates must be signed with the same key.
